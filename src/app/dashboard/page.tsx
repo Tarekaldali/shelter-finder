@@ -1,7 +1,12 @@
 import Link from "next/link";
 
 import { auth } from "@/lib/auth";
-import { hasPermission } from "@/lib/permissions";
+import {
+  BLOG_SECTION_PERMISSIONS,
+  NEWS_SECTION_PERMISSIONS,
+  PROJECT_SECTION_PERMISSIONS,
+  hasAnyPermission,
+} from "@/lib/permissions";
 import { Permission } from "@/types/auth";
 import { getDashboardStats } from "@/services/dashboardService";
 
@@ -9,19 +14,19 @@ const widgets: Array<{
   key: keyof Awaited<ReturnType<typeof getDashboardStats>>;
   label: string;
   href: string;
-  permission?: Permission;
+  permissions?: Permission[];
 }> = [
-  { key: "projects", label: "Listings", href: "/dashboard/projects", permission: "project.edit" },
-  { key: "blogs", label: "Blog Posts", href: "/dashboard/blogs", permission: "blog.edit" },
-  { key: "news", label: "News Items", href: "/dashboard/news", permission: "news.edit" },
-  { key: "contacts", label: "Contact Messages", href: "/dashboard/contacts", permission: "contact.view" },
+  { key: "projects", label: "Listings", href: "/dashboard/projects", permissions: PROJECT_SECTION_PERMISSIONS },
+  { key: "blogs", label: "Blog Posts", href: "/dashboard/blogs", permissions: BLOG_SECTION_PERMISSIONS },
+  { key: "news", label: "News Items", href: "/dashboard/news", permissions: NEWS_SECTION_PERMISSIONS },
+  { key: "contacts", label: "Contact Messages", href: "/dashboard/contacts", permissions: ["contact.view"] },
   {
     key: "submissions",
     label: "Housing Request Submissions",
     href: "/dashboard/submissions",
-    permission: "project.view_submissions",
+    permissions: ["project.view_submissions"],
   },
-  { key: "users", label: "Users", href: "/dashboard/users", permission: "user.manage" },
+  { key: "users", label: "Users", href: "/dashboard/users", permissions: ["user.manage"] },
 ];
 
 export default async function DashboardPage({
@@ -52,11 +57,11 @@ export default async function DashboardPage({
   }
 
   const visibleWidgets = widgets.filter((widget) => {
-    if (!widget.permission) {
+    if (!widget.permissions) {
       return true;
     }
 
-    return hasPermission(session?.user, widget.permission);
+    return hasAnyPermission(session?.user, widget.permissions);
   });
 
   return (

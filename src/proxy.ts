@@ -4,7 +4,7 @@ import { getToken } from "next-auth/jwt";
 import {
   canAccessDashboard,
   DASHBOARD_ROUTE_PERMISSIONS,
-  hasPermission,
+  hasAnyPermission,
 } from "@/lib/permissions";
 import { Permission } from "@/types/auth";
 
@@ -32,15 +32,11 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL("/", req.nextUrl.origin));
   }
 
-  if (!user.permissions.length) {
-    return NextResponse.redirect(new URL("/", req.nextUrl.origin));
-  }
-
   const matchedRoute = DASHBOARD_ROUTE_PERMISSIONS.find((route) =>
     pathname.startsWith(route.prefix),
   );
 
-  if (matchedRoute?.permission && !hasPermission(user, matchedRoute.permission)) {
+  if (matchedRoute?.permissions && !hasAnyPermission(user, matchedRoute.permissions)) {
     return NextResponse.redirect(new URL("/dashboard?forbidden=1", req.nextUrl.origin));
   }
 

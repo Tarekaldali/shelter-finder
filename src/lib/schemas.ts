@@ -1,6 +1,17 @@
 import { z } from "zod";
 
 const mongoImagePathRegex = /^\/api\/images\/[a-f\d]{24}$/i;
+const absoluteMongoImagePathRegex = /^https?:\/\/[^/\s]+\/api\/images\/[a-f\d]{24}$/i;
+
+const uploadedImagePathSchema = z
+  .string()
+  .trim()
+  .refine(
+    (value) =>
+      mongoImagePathRegex.test(value) ||
+      absoluteMongoImagePathRegex.test(value),
+    "Invalid uploaded image path",
+  );
 
 export const registerSchema = z.object({
   name: z.string().min(2).max(120),
@@ -10,12 +21,12 @@ export const registerSchema = z.object({
 });
 
 export const projectSchema = z.object({
-  title: z.string().min(3).max(160),
-  description: z.string().min(20).max(4000),
+  title: z.string().trim().min(3).max(160),
+  description: z.string().trim().min(10).max(4000),
   images: z
-    .array(z.string().regex(mongoImagePathRegex, "Invalid uploaded image path"))
+    .array(uploadedImagePathSchema)
     .min(1, "At least one uploaded image is required"),
-  location: z.string().min(2).max(180),
+  location: z.string().trim().min(2).max(180),
   housingType: z.enum(["rental", "shelter", "shared"]).default("rental"),
   price: z.coerce.number().min(0),
   capacity: z.coerce.number().int().min(1),
@@ -28,14 +39,14 @@ export const projectSubmissionSchema = z.object({
 });
 
 export const blogSchema = z.object({
-  title: z.string().min(3).max(180),
-  content: z.string().min(20).max(12000),
-  image: z.string().regex(mongoImagePathRegex, "Invalid uploaded image path"),
+  title: z.string().trim().min(3).max(180),
+  content: z.string().trim().min(10).max(12000),
+  image: uploadedImagePathSchema,
 });
 
 export const newsSchema = z.object({
-  title: z.string().min(3).max(180),
-  content: z.string().min(20).max(12000),
+  title: z.string().trim().min(3).max(180),
+  content: z.string().trim().min(10).max(12000),
 });
 
 export const contactSchema = z.object({

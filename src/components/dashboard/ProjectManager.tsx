@@ -2,6 +2,8 @@
 
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 
+import { getApiErrorMessage } from "@/lib/apiErrorMessage";
+
 type ProjectItem = {
   _id: string;
   title: string;
@@ -53,7 +55,7 @@ export default function ProjectManager() {
     const data = await response.json();
 
     if (!response.ok) {
-      setError(data.error || "Unable to load listings.");
+      setError(getApiErrorMessage(data, "Unable to load listings."));
       setLoading(false);
       return;
     }
@@ -104,7 +106,7 @@ export default function ProjectManager() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error || "Upload failed.");
+        setError(getApiErrorMessage(data, "Upload failed."));
         setUploading(false);
         return;
       }
@@ -163,7 +165,7 @@ export default function ProjectManager() {
     const data = await response.json();
 
     if (!response.ok) {
-      setError(data.error || "Could not save listing.");
+      setError(getApiErrorMessage(data, "Could not save listing."));
       setSaving(false);
       return;
     }
@@ -206,7 +208,7 @@ export default function ProjectManager() {
     const data = await response.json();
 
     if (!response.ok) {
-      setError(data.error || "Could not delete listing.");
+      setError(getApiErrorMessage(data, "Could not delete listing."));
       return;
     }
 

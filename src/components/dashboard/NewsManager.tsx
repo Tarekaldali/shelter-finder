@@ -2,6 +2,8 @@
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 
+import { getApiErrorMessage } from "@/lib/apiErrorMessage";
+
 type NewsItem = {
   _id: string;
   title: string;
@@ -36,7 +38,7 @@ export default function NewsManager() {
     const data = await response.json();
 
     if (!response.ok) {
-      setError(data.error || "Unable to load news.");
+      setError(getApiErrorMessage(data, "Unable to load news."));
       setLoading(false);
       return;
     }
@@ -79,7 +81,7 @@ export default function NewsManager() {
     const data = await response.json();
 
     if (!response.ok) {
-      setError(data.error || "Unable to save news.");
+      setError(getApiErrorMessage(data, "Unable to save news."));
       setSaving(false);
       return;
     }
@@ -107,7 +109,7 @@ export default function NewsManager() {
     const data = await response.json();
 
     if (!response.ok) {
-      setError(data.error || "Unable to delete news.");
+      setError(getApiErrorMessage(data, "Unable to delete news."));
       return;
     }
 

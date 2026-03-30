@@ -2,34 +2,39 @@ import Link from "next/link";
 
 import DashboardSignOutButton from "@/components/dashboard/DashboardSignOutButton";
 import { auth } from "@/lib/auth";
-import { hasPermission } from "@/lib/permissions";
+import {
+  BLOG_SECTION_PERMISSIONS,
+  NEWS_SECTION_PERMISSIONS,
+  PROJECT_SECTION_PERMISSIONS,
+  hasAnyPermission,
+} from "@/lib/permissions";
 import { Permission } from "@/types/auth";
 
 const dashboardLinks = [
   { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/projects", label: "Listings", permission: "project.edit" },
-  { href: "/dashboard/blogs", label: "Blog", permission: "blog.edit" },
-  { href: "/dashboard/news", label: "News", permission: "news.edit" },
-  { href: "/dashboard/content", label: "Content Editor", permission: "content.edit" },
-  { href: "/dashboard/contacts", label: "Contact Submissions", permission: "contact.view" },
+  { href: "/dashboard/projects", label: "Listings", permissions: PROJECT_SECTION_PERMISSIONS },
+  { href: "/dashboard/blogs", label: "Blog", permissions: BLOG_SECTION_PERMISSIONS },
+  { href: "/dashboard/news", label: "News", permissions: NEWS_SECTION_PERMISSIONS },
+  { href: "/dashboard/content", label: "Content Editor", permissions: ["content.edit"] },
+  { href: "/dashboard/contacts", label: "Contact Submissions", permissions: ["contact.view"] },
   {
     href: "/dashboard/submissions",
     label: "Housing Requests",
-    permission: "project.view_submissions",
+    permissions: ["project.view_submissions"],
   },
-  { href: "/dashboard/users", label: "Users & Roles", permission: "user.manage" },
-] as Array<{ href: string; label: string; permission?: Permission }>;
+  { href: "/dashboard/users", label: "Users & Roles", permissions: ["user.manage"] },
+] as Array<{ href: string; label: string; permissions?: Permission[] }>;
 
 export default async function DashboardLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const session = await auth();
   const visibleLinks = dashboardLinks.filter((link) => {
-    if (!link.permission) {
+    if (!link.permissions) {
       return true;
     }
 
-    return hasPermission(session?.user, link.permission);
+    return hasAnyPermission(session?.user, link.permissions);
   });
 
   return (

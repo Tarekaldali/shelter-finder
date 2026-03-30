@@ -2,6 +2,8 @@
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 
+import { getApiErrorMessage } from "@/lib/apiErrorMessage";
+
 type BlogItem = {
   _id: string;
   title: string;
@@ -40,7 +42,7 @@ export default function BlogManager() {
     const data = await response.json();
 
     if (!response.ok) {
-      setError(data.error || "Unable to load blogs.");
+      setError(getApiErrorMessage(data, "Unable to load blogs."));
       setLoading(false);
       return;
     }
@@ -79,7 +81,7 @@ export default function BlogManager() {
     const data = await response.json();
 
     if (!response.ok) {
-      setError(data.error || "Upload failed.");
+      setError(getApiErrorMessage(data, "Upload failed."));
       setUploading(false);
       return;
     }
@@ -120,7 +122,7 @@ export default function BlogManager() {
     const data = await response.json();
 
     if (!response.ok) {
-      setError(data.error || "Unable to save blog.");
+      setError(getApiErrorMessage(data, "Unable to save blog."));
       setSaving(false);
       return;
     }
@@ -148,7 +150,7 @@ export default function BlogManager() {
     const data = await response.json();
 
     if (!response.ok) {
-      setError(data.error || "Unable to delete blog.");
+      setError(getApiErrorMessage(data, "Unable to delete blog."));
       return;
     }
 
